@@ -12,6 +12,7 @@ export type User = {
     email?: string;
     firstName?: string;
     lastName?: string;
+    name?: string;
     accountType: string
 };
 

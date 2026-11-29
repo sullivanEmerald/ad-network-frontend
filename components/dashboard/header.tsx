@@ -17,11 +17,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import UserAvatar from "@/components/dashboard/avatar";
-import { logout } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { authenticationEndpoints } from "@/endpoints/auth";
-// import { useAuth } from "@/hooks/userAuth";
-// import { getFirstName } from "@/utility/util";
+import { useStore } from "@/store/store";
 
 
 
@@ -63,13 +61,11 @@ const menuItems: MenuItem[] = [
 
 
 export default function UserHeader() {
-    // const { user, logout } = useAuth();
+    const user = useStore((state) => state.user);
+    const logout = useStore((state) => state.logout);
     const walletBalance = 1200.5;
     const router = useRouter();
 
-    const handleAddFunds = () => {
-        alert("Add funds clicked!");
-    };
 
     return (
         <header className="w-full flex items-center bg-white shadow sticky border-b backdrop-blur-md justify-between shadow px-4 py-3 sticky border-b border-gray-200 backdrop-blur-md top-0 z-30 h-16">
@@ -84,7 +80,7 @@ export default function UserHeader() {
                 <Popover>
                     <PopoverTrigger >
                         <div className="flex items-center gap-2 cursor-pointer">
-                            <UserAvatar name={'Sullivan Amadike'} />
+                            <UserAvatar name={user?.name || 'System User'} />
                         </div>
                     </PopoverTrigger>
                     <PopoverContent className="bg-light-background">

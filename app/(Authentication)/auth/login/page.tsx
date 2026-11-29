@@ -17,6 +17,7 @@ import { useStore } from "@/store/store";
 import { organisationEndpoints } from "@/endpoints/organisation";
 import { publisherEndpoints } from "@/endpoints/publisher";
 import { AppLogo } from "@/components/common/logo";
+import { toast } from "sonner"
 
 export default function LoginPage() {
     const router = useRouter();
@@ -41,20 +42,12 @@ export default function LoginPage() {
         try {
             const user = await login(credentials);
             await authMe();
-            showToaster("Login successful", "success");
+            toast("Login successful");
             const dashboard = user?.accountType.toLowerCase() === "publisher" ? publisherEndpoints.dashboard : organisationEndpoints.dashboard
             router.push(dashboard);
         } catch (error) {
             console.error("Login error:", error);
-            const responseMessage = axios.isAxiosError(error) ? error.response?.data?.message : null;
-            const message = Array.isArray(responseMessage)
-                ? responseMessage.join(", ")
-                : typeof responseMessage === "string"
-                    ? responseMessage
-                    : "Unable to log in. Please check your credentials.";
-
-            setError("root", { message });
-            showToaster(message, "error");
+            toast("Unable to log in. Please check your credentials.");
         }
     };
 

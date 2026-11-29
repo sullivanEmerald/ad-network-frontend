@@ -1,9 +1,10 @@
 import { StateCreator } from "zustand";
 import axios from "axios";
 import { LoginInput } from "@/lib/schemas/auth-schema";
-import { login, refreshToken, authMe } from "@/services/auth";
+import { login, refreshToken, authMe, logout } from "@/services/auth";
 import { User } from "@/types/auth";
 import { Store } from "@/types/store";
+import { toast } from "sonner"
 
 export type AuthSlice = {
     user: User | null;
@@ -40,11 +41,18 @@ export const createAuthSlice: StateCreator<Store, [["zustand/immer", never]], []
             });
         }
     },
-    logout: () => {
-        set((state) => {
-            state.user = null;
-            state.authState.isAuthenticated = false;
-        });
+    logout: async () => {
+        try {
+            await logout();
+            set((state) => {
+                state.user = null;
+                state.authState.isAuthenticated = false;
+            });
+        } catch (error) {
+            console.error("Logout failed:", error);
+            toast.error("Logout failed. Please try again.");
+        }
+
     },
     setUser: (user) => {
         set((state) => {

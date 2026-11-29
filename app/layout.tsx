@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Roboto } from "next/font/google";
 import { ToastContainer } from "react-toastify";
+import { Toaster } from 'sonner'
 import GetAuthMe from "@/components/hooks/getAuthMe";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           draggable
           pauseOnHover
         />
+        <Toaster position="top-right" />
         {children}
       </body>
     </html>
