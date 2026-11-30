@@ -34,24 +34,28 @@ export default function CampaignsPage() {
                 </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <StatCard title="Total Campaigns" value={"10"} />
-                <StatCard title="Active Campaigns" value={"5"} />
+                <StatCard title="Total Campaigns" value={"10"} card="totalCampaigns" />
+                <StatCard title="Active Campaigns" value={"5"} card="activeCampaigns" />
                 <StatCard
                     title="total number of impressions"
                     value="0"
+                    card="totalImpressions"
                 />
                 <StatCard
                     title="total number of clicks"
                     value="0"
+                    card="totalClicks"
                 />
                 <StatCard
                     title="total CTR"
                     value="0%"
+                    card="totalCTR"
                 />
 
                 <StatCard
                     title="total Spend"
                     value="$0"
+                    card="totalSpend"
                 />
             </div>
         </div>

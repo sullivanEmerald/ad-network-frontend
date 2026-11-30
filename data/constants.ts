@@ -1,12 +1,65 @@
 import { Briefcase, Users, BarChart2, CreditCard, MessageCircle, User, Building2, FileText, Settings, Store, Loader, CheckCircle, Clock, Send, UserCheck, BadgeCheck, Wallet, HelpCircle, Eye, Trash2, ArchiveX, X, Play, CalendarDays, FileEdit, BarChart3, Globe } from "lucide-react";
+import { ReactNode } from "react";
 
+type RouteGroupType = {
+    group: string,
+    items: {
+        href: string,
+        label: string,
+        icon: React.ComponentType<{ size?: number; className?: string }>,
+    }[]
+}
+
+export const DASHBOARD_GROUPS: RouteGroupType[] = [
+
+    {
+        group: "Dashboard",
+        items: [
+            {
+                href: "/organisation/dashboard",
+                label: "Home",
+                icon: Briefcase
+            }
+        ]
+    },
+
+    {
+        group: "Campaigns",
+        items: [
+            {
+                href: "/organisation/campaigns",
+                label: "Create",
+                icon: Briefcase
+            },
+            {
+                href: "/organisation/create/new",
+                label: "Campaigns",
+                icon: Briefcase
+            }
+        ]
+    },
+    {
+        group: "Payment",
+        items: [
+            {
+                href: "/organisation/payment",
+                label: "Make payment",
+                icon: Briefcase
+            },
+            {
+                href: "/organisation/payment",
+                label: "Invoices",
+                icon: Briefcase
+            }
+        ]
+    }
+]
 
 export const CAMPAIGN_MAIN_NAV = [
     {
         to: "/organisation/dashboard",
         icon: Briefcase,
         label: "Dashboard",
-        paths: [],
     },
     {
         to: "/organisation/campaign",
@@ -63,7 +116,7 @@ export const CAMPAIGN_SETTINGS_NAV = [
 ];
 
 
-export const getStatusColor = (status: string) => {
+export const getCardColor = (status: string) => {
     switch (status) {
         case "pending":
             return "#140f30";
@@ -71,21 +124,21 @@ export const getStatusColor = (status: string) => {
             return "#74065383";
         case "inProgress":
             return "#600D07";
-        case "stored":
-            return "#1C4C2D";
-        case "assigned":
-            return "#B91C1C";
+        case "totalCampaigns":
+            return "#e3cbdf";
+        case "totalImpressions":
+            return "#936d6d";
         case "workers":
             return '#FCB404';
         case "completed":
         case "active":
             return "#2E7D32";
-        case "applied":
-            return "#B91C1C";
-        case "paid":
-            return "#0F766E";
-        case "totalEarnings":
-            return "#7C3AED";
+        case "activeCampaigns":
+            return "#bbf9b8";
+        case "totalClicks":
+            return "#0dd9c8";
+        case "totalSpend":
+            return "#ccb5f4";
         case "directInvitations":
             return "#B91C1C";
         case "assigned":
@@ -97,7 +150,7 @@ export const getStatusColor = (status: string) => {
         case "totalWorkers":
             return "#6B7280";
         default:
-            return "#6B7280";
+            return "#c7c8ca";
     }
 };
 
