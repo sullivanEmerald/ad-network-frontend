@@ -11,7 +11,7 @@ import { NotFoundComponent } from "@/components/common/notFound";
 import { Loader } from "@/components/common/loader";
 import { useRouter } from "next/navigation";
 import { organisationEndpoints } from "@/endpoints/organisation";
-import { getStatusColor } from "@/data/constants";
+import { getCardColor } from "@/data/constants";
 import { useStore } from "@/store/store";
 import { useShallow } from "zustand/shallow";
 import {
@@ -57,7 +57,7 @@ function CampaignStatus({ status, isSchedule }: { status?: string; isSchedule?: 
     return (
         <span
             className="inline-flex rounded-full px-2.5 py-1 text-xs font-medium"
-            style={{ backgroundColor: getStatusColor(status || "") }}>
+            style={{ backgroundColor: getCardColor(status || "") }}>
             {status}
         </span>
     );
@@ -169,7 +169,7 @@ export default function StoredCampaignCard({ items }: CampaignCardProps) {
                                         </div>
                                         <span
                                             className="shrink-0 rounded-full px-2 py-1 text-xs text-white"
-                                            style={{ backgroundColor: getStatusColor(campaign.status?.toLowerCase() || "") }}
+                                            style={{ backgroundColor: getCardColor(campaign.status?.toLowerCase() || "") }}
                                         >
                                             {campaign.status}
                                         </span>

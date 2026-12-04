@@ -10,7 +10,6 @@ import CampaignCard from "./components/campaignCard";
 import { useCampaign } from "./hooks/useCampaign";
 import DraftCard from "./components/storedCard";
 import ActiveCard from "./components/activeCard";
-import { getStatusColor } from "@/data/constants";
 import StoredCampaignCard from "./components/storedCard";
 
 

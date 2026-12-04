@@ -125,7 +125,8 @@ export const getCardColor = (status: string) => {
         case "inProgress":
             return "#600D07";
         case "totalCampaigns":
-            return "#e3cbdf";
+        case "totalCreatives":
+            return "#d1a0c8";
         case "totalImpressions":
             return "#936d6d";
         case "workers":
@@ -136,11 +137,12 @@ export const getCardColor = (status: string) => {
         case "activeCampaigns":
             return "#bbf9b8";
         case "totalClicks":
-            return "#0dd9c8";
+            return "#649a96";
         case "totalSpend":
+        case "totalBudget":
             return "#ccb5f4";
-        case "directInvitations":
-            return "#B91C1C";
+        case "successValue":
+            return "#643d3d";
         case "assigned":
             return "#7C3AED";
         case "upcomingShifts":

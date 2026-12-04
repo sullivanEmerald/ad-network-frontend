@@ -13,7 +13,7 @@ import { organisationEndpoints } from "@/endpoints/organisation";
 import CampaignActions from "./campaignActions";
 import { bannerEndpoints } from "@/endpoints/banner";
 import { formatDate, formatLabel, formatGeo, formatDevices } from "./helpers/campaign-helpers";
-import { getStatusColor } from "@/data/constants";
+import { getCardColor } from "@/data/constants";
 
 type CampaignCardProps = {
     items: Array<Partial<CampaignRecord> & { id: string }>;
@@ -61,7 +61,7 @@ export default function CampaignCard({ items }: CampaignCardProps) {
                                         </div>
                                         <span
                                             className="shrink-0 rounded-full px-2 py-1 text-xs"
-                                            style={{ backgroundColor: getStatusColor(campaign.status || "") }}
+                                            style={{ backgroundColor: getCardColor(campaign.status || "") }}
                                         >
                                             {campaign.status}
                                         </span>

@@ -11,7 +11,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         return (
             <div className="">
                 {label && (
-                    <label className="block text-md text-black font-bold">
+                    <label className="block text-md text-black font-bold mb-1">
                         {label}
                     </label>
                 )}

@@ -13,7 +13,7 @@ import { organisationEndpoints } from "@/endpoints/organisation";
 import { bannerEndpoints } from "@/endpoints/banner";
 import CampaignActions from "./campaignActions";
 import { formatDate, formatLabel, formatGeo, formatDevices } from "./helpers/campaign-helpers";
-import { getStatusColor } from "@/data/constants";
+import { getCardColor } from "@/data/constants";
 import { Eye, MouseIcon, Activity } from "lucide-react";
 
 type CampaignStatistics = {
@@ -87,12 +87,12 @@ export default function ActiveCard({ items }: CampaignCardProps) {
                                             </CardTitle>
                                             {/* <p className="mt-1 text-sm text-gray-400">{formatLabel(campaign.objective)}</p> */}
                                         </div>
-                                        <span
+                                        {/* <span
                                             className="shrink-0 rounded-full px-2 py-1 text-xs text-white"
                                             style={{ backgroundColor: getStatusColor(campaign.status?.toLowerCase() || "") }}
                                         >
                                             {statusLabel}
-                                        </span>
+                                        </span> */}
                                     </div>
                                 </CardHeader>
                                 <CardContent className="grid gap-4 pt-4 sm:grid-cols-2">

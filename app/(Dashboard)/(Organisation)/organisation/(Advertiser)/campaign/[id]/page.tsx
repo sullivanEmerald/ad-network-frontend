@@ -27,6 +27,7 @@ import { showToaster } from "@/components/common/toast";
 import { ImagePlus, UploadCloud, Video } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { useStore } from "@/store/store";
+import { StatCard } from "../../dashboard/components/StatCard";
 
 const BANNER_FORMATS = [
     {
@@ -197,7 +198,7 @@ export default function CampaignBanners() {
             <div className="flex flex-col gap-6 lg:flex-row items-center lg:justify-between">
                 <CampaignHeader
                     note="Campaign creative"
-                    title="Banners"
+                    title="Campaign Overview"
                     description="Build a focused set of high-performing creatives for this campaign. Upload, review, and remove banner variations from one place."
                 />
                 <div className="shrink-0 pb-1">
@@ -215,9 +216,9 @@ export default function CampaignBanners() {
                     if (!open) reset();
                 }}
             >
-                <DialogContent className="bg-light-background text-white sm:max-w-lg max-h-[90vh] overflow-y-auto">
+                <DialogContent className="bg-white text-white sm:max-w-lg max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-white">Add a campaign banner</DialogTitle>
+                        <DialogTitle className="text-foreground text-lg font-bold">Add a campaign banner</DialogTitle>
                         <DialogDescription className="text-gray-400">
                             Give your creative a clear name, choose where it should send people, and upload the image.
                         </DialogDescription>
@@ -237,7 +238,7 @@ export default function CampaignBanners() {
                                         <Icon className="size-5" aria-hidden="true" />
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className={`flex items-center justify-between gap-2 text-white`}>
+                                        <span className={`flex items-center justify-between gap-2 text-foreground`}>
                                             {title}
                                             <span className={`size-4 rounded-full border ${selected ? "border-primary bg-primary shadow-[inset_0_0_0_3px_#10251d]" : "border-ink-300"}`} aria-hidden="true" />
                                         </span>
@@ -254,7 +255,7 @@ export default function CampaignBanners() {
                             aria-invalid={Boolean(errors.name)}
                             error={errors.name?.message}
                             {...register("name")}
-                            className=""
+                            className="border-none py-2"
                         />
                         <Input
                             label="Destination URL"
@@ -263,12 +264,15 @@ export default function CampaignBanners() {
                             aria-invalid={Boolean(errors.destinationUrl)}
                             error={errors.destinationUrl?.message}
                             {...register("destinationUrl")}
+                            className="border-none py-2"
                         />
                         {creativeFormat === "inline_video" && (
                             <Field label="CTA text" htmlFor="ctaText" error={errors.ctaText?.message}>
                                 <Input
                                     id="ctaText"
-                                    placeholder="Shop now"
+                                    placeholder="download"
+                                    className="border-none py-2"
+                                    border-none py-2
                                     aria-invalid={Boolean(errors.ctaText)}
                                     {...register("ctaText", {
                                         onChange: (event) => {
@@ -331,30 +335,44 @@ export default function CampaignBanners() {
                 </DialogContent>
             </Dialog>
 
-            <Card className="border border-gray-700 bg-light-background text-white">
-                <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                    <div className="flex items-start gap-4">
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                            <Layers3 className="size-5" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-semibold text-white">Creative library</p>
-                            <p className="mt-1 max-w-xl text-sm leading-6 text-gray-400">
-                                Keep every placement-ready variation together. Use clear names and consistent destinations so your campaign stays easy to review.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="shrink-0 text-left sm:text-right">
-                        <p className="text-2xl font-semibold text-white">{banners.length}</p>
-                        <p className="text-xs uppercase tracking-[0.16em] text-gray-500">Total banners</p>
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                <StatCard
+                    title="Total Creatives"
+                    value={banners.length.toString()}
+                    card="totalCreatives"
+                />
+                <StatCard
+                    title="Total impressions"
+                    value="0"
+                    card="totalImpressions"
+                />
+                <StatCard
+                    title="Total Clicks"
+                    value={"5"}
+                    card="totalClicks"
+                />
+                <StatCard
+                    title="total CTR"
+                    value="0%"
+                    card="totalCTR"
+                />
+
+                <StatCard
+                    title="Campaign Budget"
+                    value="$0"
+                    card="totalBudget"
+                />
+                <StatCard
+                    title="Campaign Objective Score Achieved"
+                    value="70%"
+                    card="successValue"
+                />
+            </div>
 
             <section aria-labelledby="banner-library-heading" className="space-y-4">
                 <div className="flex items-end justify-between gap-4">
                     <div>
-                        <h2 id="banner-library-heading" className="text-lg font-semibold text-black border-b border-gray-700 py-1">Banner library</h2>
+                        <h2 id="banner-library-heading" className="text-lg font-semibold text-black border-b border-gray-700 py-1">Creative library</h2>
                     </div>
                     <span className="hidden items-center gap-2 text-xs text-gray-500 sm:flex">
                         <ImagePlus className="size-4" />

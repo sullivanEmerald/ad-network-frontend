@@ -1,5 +1,4 @@
 "use client"
-import { Button } from '@/components/ui/button'
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { ChevronDown, ChevronLeft, LucideIcon, Menu } from 'lucide-react'
 import { ReactNode, useState } from "react"
@@ -10,10 +9,30 @@ import {
     CreditCard,
     Receipt,
 } from "lucide-react";
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { AppLogo } from '@/components/common/logo'
+import { Button } from "@/components/ui/button"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+    BadgeCheckIcon,
+    BellIcon,
+    CreditCardIcon,
+    LogOutIcon,
+    SettingsIcon
+} from "lucide-react";
+import { useStore } from '@/store/store';
+import { authenticationEndpoints } from '@/endpoints/auth';
 
 type RouteGroupType = {
     group: string,
@@ -41,12 +60,12 @@ export const DASHBOARD_GROUPS: RouteGroupType[] = [
         group: "Campaigns",
         items: [
             {
-                href: "/organisation/campaigns/new",
-                label: "Create",
+                href: "/organisation/campaign/new",
+                label: "Create New Campaign",
                 icon: PlusCircle
             },
             {
-                href: "/organisation/campaigns",
+                href: "/organisation/campaign",
                 label: "Campaigns",
                 icon: Megaphone
             }
@@ -114,6 +133,9 @@ const RouteGroup = ({ group, items }: RouteGroupType) => {
 
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+    const user = useStore((state) => state.user);
+    const logout = useStore((state) => state.logout);
+    const router = useRouter();
     const [open, setOpen] = useState(true)
 
     return (
@@ -130,8 +152,47 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                         </Collapsible.Trigger>
                     </Collapsible.Root>
 
-                    <div className='self-end '>
-                        <span className="text-lg font-bold text-gray-400 tracking-tight">Hi, Welcome Back</span>
+                    <div className='self-end'>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button variant="ghost" className="flex h-9 items-center ga-2 px-2 cursor-pointer">
+                                    <Avatar className="size-8">
+                                        <AvatarFallback>{user?.name?.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <span className='hidden md:inline'>{user?.name}</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className='w-56 cursor-pointer'>
+                                <div className='px-2 py-2'>
+                                    <p className='text-sm font-normal'>My Account</p>
+                                    <span className='text-xs text-gray-400'>{user?.email}</span>
+                                </div>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup className='flex flex-col gap-2'>
+                                    <DropdownMenuItem className='cursor-pointer'>
+                                        <BadgeCheckIcon />
+                                        Account
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className='cursor-pointer'   >
+                                        <CreditCardIcon />
+                                        Billing
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className='cursor-pointer'>
+                                        <SettingsIcon />
+                                        Settings
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className='cursor-pointer mt-2' onClick={async () => {
+                                    await logout();
+                                    router.push(authenticationEndpoints.login);
+                                }}>
+                                    <LogOutIcon />
+                                    Sign Out
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+
+                        </DropdownMenu>
                     </div>
                 </div>
             </div>

@@ -48,6 +48,7 @@ export const createAuthSlice: StateCreator<Store, [["zustand/immer", never]], []
                 state.user = null;
                 state.authState.isAuthenticated = false;
             });
+            toast.success("Logged out successfully.");
         } catch (error) {
             console.error("Logout failed:", error);
             toast.error("Logout failed. Please try again.");
