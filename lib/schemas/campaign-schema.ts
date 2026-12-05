@@ -10,11 +10,22 @@ const optionalDateSchema = z
     .optional()
     .transform((value) => (value ? new Date(value) : undefined));
 
+export const campaignObjectiveSchema = z.enum(
+    ["traffic", "awareness", "conversions", "app_installation"],
+    { required_error: "Choose a campaign objective" },
+);
+
 const campaignBaseSchema = z.object({
     campaignName: z
         .string()
         .min(3, "Campaign name must be at least 3 characters")
         .max(80, "Campaign name must be under 80 characters"),
+    description: z
+        .string()
+        .trim()
+        .min(5, "Description must be at least 10 characters")
+        .max(500, "Description must be 500 characters or fewer"),
+    objective: campaignObjectiveSchema,
     startDate: dateInputSchema,
     endDate: optionalDateSchema,
 });
@@ -47,7 +58,7 @@ export const budgetSchema = z
         budgetAmount: z
             .number({ invalid_type_error: "Enter a budget amount" })
             .positive("Budget must be greater than 0")
-            .min(50, "Minimum budget is $50/day"),
+            .min(50, "Minimum budget is $50"),
         pacing: z.enum(["standard", "accelerated"]),
     });
 
@@ -98,10 +109,8 @@ export type CampaignDraft = Partial<FullCampaignData> & {
 export const WIZARD_STEPS = [
     { id: 0, key: "campaign", label: "Campaign", path: "" },
     { id: 1, key: "banner", label: "Banner", path: "/banner" },
-    { id: 2, key: "review", label: "Review & Launch", path: "/review" },
-    // { id: 2, key: "budget", label: "Budget & Schedule", path: "/budget" },
-    // { id: 3, key: "creative", label: "Creative", path: "/creative" },
-    // { id: 4, key: "review", label: "Review & Launch", path: "/review" },
+    { id: 2, key: "budget", label: "Budget & Schedule", path: "/budget" },
+    { id: 3, key: "review", label: "Review & Launch", path: "/review" },
 ] as const;
 
 export type StepKey = (typeof WIZARD_STEPS)[number]["key"];
@@ -145,6 +154,8 @@ export function getStepSchema(stepKey: StepKey) {
             return campaignSchema;
         case "banner":
             return targetingSchema;
+        case "budget":
+            return budgetSchema;
         case "review":
             return fullCampaignSchema;
     }

@@ -8,15 +8,17 @@ import { Field } from "@/components/ui/field";
 import { StepFooter } from "@/components/wizard/StepFooter";
 import { useStore } from "@/store/store";
 import Input from "@/components/common/input";
+import { useSearchParams } from "next/navigation";
 
 export default function BudgetStep() {
+    const campaignId = useSearchParams().get("campaignId");
     const updateDraft = useStore((state) => state.updateCampaignDraft);
     const draft = useStore((state) => state.campaignDraft);
 
     const {
         register,
-        handleSubmit,
         control,
+        trigger,
         reset,
         formState: { errors },
     } = useForm<BudgetData>({
@@ -99,7 +101,11 @@ export default function BudgetStep() {
 
             <StepFooter
                 currentStepId={2}
-                onNext={() => budgetSchema.safeParse(formValues).success}
+                onCreate={async () => ({ campaignId })}
+                onNext={() => {
+                    void trigger();
+                    return budgetSchema.safeParse(formValues).success;
+                }}
             />
         </form>
     );

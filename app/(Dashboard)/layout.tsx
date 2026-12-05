@@ -38,7 +38,6 @@ export default function DashboardNav({ children }: { children: React.ReactNode }
 
     return (
         <AuthGuard>
-            {/* <UserHeader /> */}
             <DashboardLayout>{children}</DashboardLayout>
 
         </AuthGuard>

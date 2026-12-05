@@ -7,8 +7,6 @@ import { useStore } from "@/store/store";
 
 export function WizardStepper() {
     const pathname = usePathname();
-    const draft = useStore((state) => state.campaignDraft);
-
 
     return (
         <ol className="flex items-center gap-2">
@@ -27,8 +25,8 @@ export function WizardStepper() {
                     <li key={step.key} className="flex items-center gap-2 flex-1">
                         <Link
                             href={href}
-                            className={`flex items-center gap-2 text-black text-sm sm:text-lg w-full py-2 border-b-2 ${isActive
-                                && "border-primary text-black "
+                            className={`flex items-center gap-2 text-foreground/80 text-sm sm:text-md font-normal font-semibold w-full py-2 border-b-2 ${isActive
+                                && "border-primary"
 
                                 }`}
                         >

@@ -42,7 +42,7 @@ type RouteGroupType = {
         icon: LucideIcon,
     }[]
 }
-``
+
 export const DASHBOARD_GROUPS: RouteGroupType[] = [
 
     {
@@ -162,13 +162,13 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                                     <span className='hidden md:inline'>{user?.name}</span>
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className='w-56 cursor-pointer'>
+                            <DropdownMenuContent className='w-56 cursor-pointer bg-gray-50 p-2 text-gray-700 shadow-lg'>
                                 <div className='px-2 py-2'>
                                     <p className='text-sm font-normal'>My Account</p>
                                     <span className='text-xs text-gray-400'>{user?.email}</span>
                                 </div>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuGroup className='flex flex-col gap-2'>
+                                {/* <DropdownMenuSeparator /> */}
+                                <DropdownMenuGroup className='flex flex-col gap-2 bg-white'>
                                     <DropdownMenuItem className='cursor-pointer'>
                                         <BadgeCheckIcon />
                                         Account
@@ -182,7 +182,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                                         Settings
                                     </DropdownMenuItem>
                                 </DropdownMenuGroup>
-                                <DropdownMenuSeparator />
+                                {/* <DropdownMenuSeparator /> */}
                                 <DropdownMenuItem className='cursor-pointer mt-2' onClick={async () => {
                                     await logout();
                                     router.push(authenticationEndpoints.login);
