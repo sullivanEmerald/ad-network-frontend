@@ -1,6 +1,7 @@
 import axiosInstance from "@/lib/axiosInstance";
 
 export const createCampaign = async (data: any) => {
+    console.log("Creating campaign with data:", data);
     try {
         const response = await axiosInstance.post(`/campaigns/`, { ...data });
         return response.data;
@@ -11,8 +12,9 @@ export const createCampaign = async (data: any) => {
 };
 
 export const setCampaigns = async (campaignId: string, zoneId: string | null) => {
+    console.log("campaign ID", campaignId)
     try {
-        const response = await axiosInstance.patch(`/campaigns/${campaignId}/${zoneId}/launch`);
+        const response = await axiosInstance.post(`/launch/${campaignId}/launch`);
         return response.data;
     } catch (error) {
         console.error("Error saving campaign draft:", error);

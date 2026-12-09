@@ -2,9 +2,9 @@ export type Banner = {
     id: string;
     name: string;
     type: "image" | "video";
-    src: string;
-    width: number;
-    height: number;
+    src?: string;
+    width?: number;
+    height?: number;
     destinationUrl?: string;
     assetUrl: string;
 };

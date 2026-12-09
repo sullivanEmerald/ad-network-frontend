@@ -7,6 +7,7 @@ import { createAdvertiserSlice } from "./advertiser";
 import { createBannerSlice } from "./banners";
 import { createPublisherSlice } from "./publisher";
 import { createZoneSlice } from "./zones";
+import { createBudgetSlice } from "./budget";
 
 export const useStore = create<Store>()(immer((...a) => ({
     ...createCampaignSlice(...a),
@@ -15,4 +16,5 @@ export const useStore = create<Store>()(immer((...a) => ({
     ...createBannerSlice(...a),
     ...createPublisherSlice(...a),
     ...createZoneSlice(...a),
+    ...createBudgetSlice(...a),
 })));

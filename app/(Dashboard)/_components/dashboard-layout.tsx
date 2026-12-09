@@ -112,10 +112,10 @@ const RouteGroup = ({ group, items }: RouteGroupType) => {
                     animate={{ opacity: open ? 1 : 0, height: open ? "auto" : 0 }}
                     transition={{ duration: 0.3 }}
                 >
-                    {items.map((item) => (
+                    {items.map((item, i) => (
                         <Link
                             href={item.href}
-                            key={item.href}
+                            key={i + 1}
                             className={`flex items-center rounded-md px-5 py-1 transition-all ${pathname === item.href ? "hover:bg-foreground/5" : "hover:bg-foreground/10"}`}
                         >
                             <div className={`flex items-center gap-2 ${pathname === item.href ? "text-primary" : "text-foreground/80"}`}>
@@ -155,12 +155,12 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     <div className='self-end'>
                         <DropdownMenu>
                             <DropdownMenuTrigger>
-                                <Button variant="ghost" className="flex h-9 items-center ga-2 px-2 cursor-pointer">
+                                <div className='flex items-center gap-2  px-3 py-1 text-sm font-medium text-gray-700 cursor-pointer rounded-md hover:bg-gray-100'>
                                     <Avatar className="size-8">
                                         <AvatarFallback>{user?.name?.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <span className='hidden md:inline'>{user?.name}</span>
-                                </Button>
+                                </div>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className='w-56 cursor-pointer bg-gray-50 p-2 text-gray-700 shadow-lg'>
                                 <div className='px-2 py-2'>
@@ -209,8 +209,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                             </Collapsible.Trigger>
                         </div>
                         <div className='mt-10 flex flex-col gap-4'>
-                            {DASHBOARD_GROUPS.map((routeGroup) => (
-                                <RouteGroup {...routeGroup} key={routeGroup.group} />
+                            {DASHBOARD_GROUPS.map((routeGroup, i) => (
+                                <RouteGroup {...routeGroup} key={i + 1} />
                             ))}
                         </div>
                     </div>

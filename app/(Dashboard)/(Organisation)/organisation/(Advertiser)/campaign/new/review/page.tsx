@@ -6,6 +6,7 @@ import {
     AlertCircle,
     ArrowLeft,
     CalendarDays,
+    CheckCircle,
     CheckCircle2,
     ChevronRight,
     ImageIcon,
@@ -15,6 +16,7 @@ import {
     Rocket,
     Smartphone,
     WalletCards,
+
 } from "lucide-react";
 import {
     campaignSchema,
@@ -30,6 +32,7 @@ import { organisationEndpoints } from "@/endpoints/organisation";
 import Button from "@/components/common/button";
 import { storeCampaign } from "@/services/campaign";
 import { LineLoader } from "@/components/common/lineLoader";
+import BannerCard from "@/components/campaign/banner-card";
 
 export default function ReviewStep() {
     const search = useSearchParams();
@@ -78,7 +81,15 @@ export default function ReviewStep() {
                         </div>
                     </ReviewSection> */}
 
-                    <ReviewSection icon={WalletCards} title="Budget & schedule" onAction={() => editStep("/budget")}>
+                    <ReviewSection icon={WalletCards} title="Campaign Budget" onAction={() => editStep("")}>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <Detail label="Budget" value={campaignReview?.campaign?.budget?.totalBudget.toString()} />
+                            <Detail label="Budget type" value={formatLabel(campaignReview?.campaign?.budget?.budgetType)} />
+                            <Detail label="Pacing" value={formatLabel(campaignReview?.campaign?.budget?.pacing)} />
+                        </div>
+                    </ReviewSection>
+
+                    <ReviewSection icon={WalletCards} title="Schedule" onAction={() => editStep("/budget")}>
                         <div className="grid gap-5 sm:grid-cols-3">
                             {/* <Detail label="Budget" value={draft?.budgetAmount ? `$${draft.budgetAmount.toLocaleString()}` : "Not set"} />
                             <Detail label="Budget type" value={formatLabel(draft?.budgetType)} />
@@ -88,32 +99,27 @@ export default function ReviewStep() {
                         </div>
                     </ReviewSection>
 
-                    <ReviewSection icon={ImageIcon} title="Creative assets" onAction={() => editStep("/banner")}>
-                        {/* {draft?.assets?.length ? (
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                {draft.assets.map((asset, index) => (
-                                    <div key={`${asset.fileUrl}-${index}`} className="overflow-hidden rounded-lg bg-ink-50">
-                                        <div className="aspect-[4/3] bg-ink-100">
-                                            {asset.type === "image" ? (
-                                                // eslint-disable-next-line @next/next/no-img-element
-                                                <img src={asset.fileUrl} alt={`Creative ${index + 1}`} className="h-full w-full object-cover" />
-                                            ) : (
-                                                <video src={asset.fileUrl} className="h-full w-full object-cover" />
-                                            )}
-                                        </div>
-                                        <p className="truncate px-3 py-2 text-xs font-medium text-ink-700">{asset.type} creative</p>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : <EmptyState text="No creative assets uploaded" />} */}
-                        <div className="grid gap-5 sm:grid-cols-3">
-                            <Detail label="Banner name" value={campaignReview?.banners?.name} />
-                            <Detail label="Destination URL" value={campaignReview?.banners?.destinationUrl} />
+                    <ReviewSection icon={CheckCircle} title="Completed Steps" onAction={() => editStep("")}>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <CompletedStep label="Basic Information" value={campaignReview?.campaign?.completion?.basics} />
+                            <CompletedStep label="Creative Assets" value={campaignReview?.campaign?.completion?.creative} />
+                            {/* <CompletedStep label="Targeting" value={campaignReview?.campaign?.completion?.targeting} /> */}
+                            <CompletedStep label="Budget" value={campaignReview?.campaign?.completion?.budget} />
                         </div>
+                    </ReviewSection>
+
+                    <ReviewSection icon={ImageIcon} title="Creative assets" onAction={() => editStep("/banner")}>
+                        {campaignReview?.banners ? (
+                            campaignReview.banners.map((banner) => (
+                                <BannerCard key={banner.id} banner={banner} onDelete={() => { }} />
+                            ))
+                        ) : (
+                            <EmptyState text="No creative assets uploaded." />
+                        )}
                     </ReviewSection>
                 </main>
 
-                <aside className="lg:sticky lg:top-6 lg:self-start">
+                <aside className="lg:sticky lg:top-12 lg:self-start">
                     <div className="rounded-xl bg-ink-950 p-5 text-white">
                         <div className="mb-6 flex items-start justify-between gap-4">
                             <div>
@@ -175,7 +181,7 @@ export default function ReviewStep() {
                     </div>
                 </aside>
             </div>
-        </div>
+        </div >
 
     );
 }
@@ -208,6 +214,15 @@ function ReviewSection({ icon: Icon, title, onAction, children }: { icon: typeof
 
 function Detail({ label, value }: { label: string; value: string | undefined | Date }) {
     return <div><p className="text-sm text-gray-500">{label}</p><p className="mt-1 text-md font-semibold text-black capitalize">{value instanceof Date ? formatDate(value) : value ?? "Not set"}</p></div>;
+}
+
+function CompletedStep({ label, value }: { label: string; value: boolean | undefined }) {
+    return (
+        <div className="flex items-center justify-between px-4 py-3 text-sm">
+            <p className="text-sm text-gray-500">{label}</p>
+            {!!value ? <CheckCircle2 className="h-4 w-4 text-green-500" /> : <AlertCircle className="h-4 w-4 text-red-500" />}
+        </div>
+    )
 }
 
 function ChipDetail({ label, values }: { label: string; values: string[] }) {

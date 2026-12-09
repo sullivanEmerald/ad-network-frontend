@@ -9,6 +9,7 @@ import { BannerFormData } from "@/lib/schemas/banner";
 import { createBanner } from "@/services/banner";
 import { CreateBannerData } from "@/types/banner";
 import { PublisherZone } from "@/types/publisher";
+import { toast } from "sonner";
 
 
 export type CampaignSlice = {
@@ -103,7 +104,7 @@ export const createCampaignSlice: StateCreator<Store, [['zustand/immer', never]]
                     campaign.id === campaignId ? { ...campaign, status: "assigned", isRunning: new Date(campaign.startDate).getTime() <= Date.now() && (!campaign.endDate || new Date(campaign.endDate).getTime() >= Date.now()) } : campaign
                 ),
             }));
-            showToaster("Campaign Launched", "success");
+            toast.success("campaign launched");
             return response;
         } catch (error) {
             console.error("Error auto-saving campaign:", error);
@@ -226,10 +227,10 @@ export const createCampaignSlice: StateCreator<Store, [['zustand/immer', never]]
             if (response.campaignId) {
                 set({ campaignId: response.campaignId });
             }
-            showToaster('Campaign created. Add banners', 'success');
+            toast.success("Campaign created successfully!");
             return response;
         } catch (error) {
-            console.log(error)
+            toast.error("Error creating campaign.");
             throw error;
         } finally {
             set((state: { campaignState: any }) => ({

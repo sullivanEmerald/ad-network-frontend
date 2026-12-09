@@ -9,66 +9,102 @@ import { StepFooter } from "@/components/wizard/StepFooter";
 import { useStore } from "@/store/store";
 import Input from "@/components/common/input";
 import { useSearchParams } from "next/navigation";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { FullCampaignData } from "@/lib/schemas/campaign-schema";
 
 export default function BudgetStep() {
     const campaignId = useSearchParams().get("campaignId");
-    const updateDraft = useStore((state) => state.updateCampaignDraft);
+    const updateBudget = useStore((state) => state.updateBudget);
     const draft = useStore((state) => state.campaignDraft);
+
 
     const {
         register,
         control,
         trigger,
         reset,
+        setValue,
+        watch,
         formState: { errors },
     } = useForm<BudgetData>({
         resolver: zodResolver(budgetSchema),
         defaultValues: {
-            budgetType: draft?.budgetType ?? "daily",
-            budgetAmount: draft?.budgetAmount,
-            pacing: draft?.pacing ?? "standard",
+            budgetType: "daily",
+            budgetAmount: 50,
+            pacing: "standard",
         },
         mode: "onBlur",
     });
 
-    const formValues = useWatch({ control });
+    const values = watch();
 
-    useEffect(() => {
-        if (draft) {
-            reset({
-                budgetType: draft.budgetType ?? "daily",
-                budgetAmount: draft.budgetAmount,
-                pacing: draft.pacing ?? "standard",
-            });
+
+    const handleUpdateBudget = async (data: Partial<FullCampaignData>) => {
+        if (!campaignId) {
+            throw new Error("Campaign is missing.");
         }
-    }, [draft, reset]);
 
-    useEffect(() => {
-        if (formValues) {
-            updateDraft(formValues);
+        try {
+            const result = await updateBudget(campaignId, data);
+            return result;
+        } catch (error) {
+            console.error("Error updating budget:", error);
+            throw error;
         }
-    }, [formValues, updateDraft]);
+    };
 
+    // useEffect(() => {
+    //     if (draft) {
+    //         reset({
+    //             budgetType: draft.budgetType ?? "daily",
+    //             budgetAmount: draft.budgetAmount,
+    //             pacing: draft.pacing ?? "standard",
+    //         });
+    //     }
+    // }, [draft, reset]);
+
+    // useEffect(() => {
+    //     if (formValues) {
+    //         updateDraft(formValues);
+    //     }
+    // }, [formValues, updateDraft]);
 
     return (
         <form className="space-y-4">
             <Field label="Budget type" htmlFor="budgetType">
-                <select
-                    {...register("budgetType")}
-                    className="w-full rounded-sm border border-gray-600 px-3 py-4 text-sm text-white"
+                <Select
+                    value={values.budgetType ?? "daily"}
+                    onValueChange={(value) => {
+                        if (value == null) return;
+                        setValue("budgetType", value, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                        });
+                    }}
                 >
-                    <option value="daily" className=" !text-white">
-                        Daily
-                    </option>
-                    <option value="lifetime" className="!text-white">
-                        Lifetime
-                    </option>
-                </select>
+                    <SelectTrigger className="w-full rounded-sm border border-gray-600 !px-4 !py-6 text-sm placeholder:text-gray-400">
+                        <SelectValue placeholder="Select a budget type" />
+                    </SelectTrigger>
+                    <SelectContent className="">
+                        <SelectItem value="daily" className="">
+                            Daily
+                        </SelectItem>
+                        <SelectItem value="lifetime" className="">
+                            Lifetime
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
             </Field>
 
             <Field
                 label={
-                    formValues.budgetType === "lifetime"
+                    values.budgetType === "lifetime"
                         ? "Total budget ($)"
                         : "Daily budget ($)"
                 }
@@ -80,7 +116,7 @@ export default function BudgetStep() {
                     type="number"
                     step="1"
                     {...register("budgetAmount", { valueAsNumber: true })}
-                    className="w-full rounded-sm border border-gray-600 px-3 py-4 text-sm text-white"
+                    className="w-full rounded-sm border border-gray-600 !px-4 !py-4 text-sm"
                     placeholder="50"
                 />
             </Field>
@@ -90,21 +126,33 @@ export default function BudgetStep() {
                 htmlFor="pacing"
                 hint="Standard spreads spend evenly; accelerated spends as fast as possible"
             >
-                <select
-                    {...register("pacing")}
-                    className="w-full rounded-sm border border-gray-600 px-3 py-4 text-sm text-white"
+                <Select
+                    value={values.pacing ?? "standard"}
+                    onValueChange={(value) => {
+                        if (value == null) return;
+                        setValue("pacing", value, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                        });
+                    }}
                 >
-                    <option value="standard">Standard</option>
-                    <option value="accelerated">Accelerated</option>
-                </select>
+                    <SelectTrigger className="w-full rounded-sm border border-gray-600 !px-4 !py-6 text-sm placeholder:text-black">
+                        <SelectValue placeholder="Select a pacing option" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="standard">Standard</SelectItem>
+                        <SelectItem value="accelerated">Accelerated</SelectItem>
+                    </SelectContent>
+                </Select>
             </Field>
 
             <StepFooter
                 currentStepId={2}
-                onCreate={async () => ({ campaignId })}
+                onCreate={handleUpdateBudget}
+                data={values}
                 onNext={() => {
                     void trigger();
-                    return budgetSchema.safeParse(formValues).success;
+                    return budgetSchema.safeParse(values).success;
                 }}
             />
         </form>

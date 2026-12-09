@@ -23,7 +23,7 @@ type CampaignStatistics = {
 };
 
 type CampaignCardProps = {
-    items: Array<Partial<CampaignRecord> & { id: string; statistics?: CampaignStatistics }>;
+    items: Array<Partial<CampaignRecord> & { id: string; statistics?: CampaignStatistics, budget?: number }>;
 };
 
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
@@ -96,7 +96,7 @@ export default function ActiveCard({ items }: CampaignCardProps) {
                                     </div>
                                 </CardHeader>
                                 <CardContent className="grid gap-4 pt-4 sm:grid-cols-2">
-                                    <Detail label="Budget" value={budget} />
+                                    <Detail label="Budget" value={campaign?.budget} />
                                     <Detail label="Schedule" value={`${formatDate(campaign.startDate)} - ${formatDate(campaign.endDate)}`} />
                                     <Detail label="Locations" value={formatGeo(campaign.geo)} />
                                     <Detail label="Devices" value={formatDevices(campaign.devices)} />

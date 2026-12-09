@@ -17,7 +17,7 @@ interface StepFooterProps {
     currentStepId: number;
     onNext: () => boolean;
     data?: Partial<FullCampaignData>;
-    onCreate?: (data: Partial<FullCampaignData> | CreateBannerData) => Promise<CampaignCreationResponse>;
+    onCreate?: (data: Partial<FullCampaignData>) => Promise<CampaignCreationResponse>;
     onSaveStep?: (data: Partial<FullCampaignData>) => Promise<CampaignCreationResponse | void>;
     nextLabel?: string;
 }

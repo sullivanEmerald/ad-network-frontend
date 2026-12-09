@@ -8,6 +8,7 @@ import {
 } from "@/services/banner";
 import type { Banner, CreateBannerData, CreateVideoBannerData } from "@/types/banner";
 import type { Store } from "@/types/store";
+import { toast } from "sonner";
 
 
 export type BannerSlice = {
@@ -66,7 +67,7 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
                     state.banners = [banner, ...state.banners];
                 });
             }
-            showToaster("Banner added successfully.", "success");
+            toast.success("Banner added successfully.");
             return banner;
         } catch (error) {
             console.error("Error creating campaign banner:", error);
@@ -91,7 +92,7 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
             set((state) => {
                 state.banners = state.banners.filter((banner) => banner.id !== bannerId);
             });
-            showToaster("Banner deleted successfully.", "success");
+            toast.success("Banner deleted successfully.");
         } catch (error) {
             console.error("Error deleting campaign banner:", error);
             set((state) => {
@@ -116,7 +117,7 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
                     state.banners = [banner, ...state.banners];
                 });
             }
-            showToaster("Video banner added successfully.", "success");
+            toast.success("Video banner added successfully.");
             return banner;
         } catch (error) {
             console.error("Error creating video banner:", error);
