@@ -80,7 +80,7 @@ export const DASHBOARD_GROUPS: RouteGroupType[] = [
                 icon: CreditCard
             },
             {
-                href: "/organisation/payment",
+                href: "/organisation/payment/invoices",
                 label: "Invoices",
                 icon: Receipt
             }

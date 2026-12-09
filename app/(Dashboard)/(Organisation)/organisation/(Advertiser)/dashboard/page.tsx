@@ -9,6 +9,8 @@ import { useStore } from "@/store/store";
 import SystemLayout from "@/components/campaign/layout";
 import BlockLayout from "@/components/campaign/block";
 import { StatCard } from "./components/StatCard";
+import { DashboardCharts, overviewMetrics } from "./components/DashboardCharts";
+import { TransactionsTable } from "./components/TransactionsTable";
 
 
 
@@ -34,30 +36,32 @@ export default function CampaignsPage() {
                 </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <StatCard title="Total Campaigns" value={"10"} card="totalCampaigns" />
-                <StatCard title="Active Campaigns" value={"5"} card="activeCampaigns" />
+                <StatCard title="Total Campaigns" value={overviewMetrics.totalCampaigns} card="totalCampaigns" />
+                <StatCard title="Active Campaigns" value={overviewMetrics.activeCampaigns} card="activeCampaigns" />
                 <StatCard
                     title="total number of impressions"
-                    value="0"
+                    value={overviewMetrics.impressions.toLocaleString()}
                     card="totalImpressions"
                 />
                 <StatCard
                     title="total number of clicks"
-                    value="0"
+                    value={overviewMetrics.clicks.toLocaleString()}
                     card="totalClicks"
                 />
                 <StatCard
                     title="total CTR"
-                    value="0%"
+                    value={`${overviewMetrics.ctr}%`}
                     card="totalCTR"
                 />
 
                 <StatCard
                     title="total Spend"
-                    value="$0"
+                    value={`$${overviewMetrics.spend.toLocaleString()}`}
                     card="totalSpend"
                 />
             </div>
+            <DashboardCharts />
+            <TransactionsTable />
         </div>
     );
 }
