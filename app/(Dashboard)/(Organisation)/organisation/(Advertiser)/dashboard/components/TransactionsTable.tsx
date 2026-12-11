@@ -18,6 +18,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { FilterTable } from "./filterTable";
+import { TransactionFilters } from "./TransactionFilters";
 
 const transactions = [
     { id: "TXN-2026-1048", date: "Dec 08, 2026", campaign: "Winter Launch", reference: "PAY-8F2A91", method: "Visa •••• 4242", amount: 1250, status: "Paid" },
@@ -45,6 +47,9 @@ export function TransactionsTable() {
     const [page, setPage] = useState(1);
     const pageCount = Math.ceil(transactions.length / PAGE_SIZE);
     const pageTransactions = transactions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const [open, setOpen] = useState(false);
+    const campaigns = [...new Set(transactions.map((transaction) => transaction.campaign))];
+    const paymentMethods = [...new Set(transactions.map((transaction) => transaction.method))];
 
     return (
         <section className="rounded-xl border bg-white shadow-sm">
@@ -53,7 +58,7 @@ export function TransactionsTable() {
                     <h2 className="text-lg font-semibold">Recent payment transactions</h2>
                     <p className="text-sm text-muted-foreground">Payments made to fund your advertising campaigns.</p>
                 </div>
-                <p className="text-sm text-muted-foreground">{transactions.length} transactions</p>
+                <FilterTable onClick={() => setOpen(!open)} />
             </div>
             <div className="px-2 sm:px-4">
                 <Table>
@@ -134,6 +139,13 @@ export function TransactionsTable() {
                     </PaginationContent>
                 </Pagination>
             </div>
+            <TransactionFilters
+                open={open}
+                onClose={() => setOpen(false)}
+                onApply={() => setOpen(false)}
+                campaigns={campaigns}
+                paymentMethods={paymentMethods}
+            />
         </section>
     );
 }
