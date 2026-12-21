@@ -1,4 +1,5 @@
 import { FullCampaignData } from "@/lib/schemas/campaign-schema";
+import type { CampaignCompletionState } from "@/lib/schemas/campaign-schema";
 import { Banner } from "@/types/banner";
 export type CampaignDraft = Partial<FullCampaignData> & {
     draftId: string;
@@ -42,12 +43,7 @@ export type CampaignReviewSummary = {
             totalBudget: number;
             pacing: string;
         };
-        completion: {
-            basics: boolean;
-            creative: boolean;
-            targeting: boolean;
-            budget: boolean;
-        };
+        completion: CampaignCompletionState;
     };
     banners: Banner[];
 };

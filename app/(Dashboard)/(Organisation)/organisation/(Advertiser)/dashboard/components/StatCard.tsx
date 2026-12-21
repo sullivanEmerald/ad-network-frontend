@@ -2,7 +2,7 @@
 import { getCardColor } from "@/data/constants";
 interface StatCardProps {
     title: string;
-    value: string | number;
+    value: string | number | undefined;
     card: string;
 }
 
@@ -20,7 +20,7 @@ export function StatCard({
             </p>
 
             <p className="mt-1 text-2xl text-black font-semibold">
-                {value || 0}
+                {value !== null && value !== undefined ? value : 0}
             </p>
         </div>
     );

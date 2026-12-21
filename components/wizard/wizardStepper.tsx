@@ -1,34 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { WIZARD_STEPS } from "@/lib/schemas/campaign-schema";
+import { usePathname, useSearchParams } from "next/navigation";
+import { isWizardStepReachable, WIZARD_STEPS } from "@/lib/schemas/campaign-schema";
 import { useStore } from "@/store/store";
 
 export function WizardStepper() {
     const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const campaignId = searchParams.get("campaignId");
+    const campaignReview = useStore((state) => state.campaignReview);
+    const completion = campaignReview && String(campaignReview.campaign.id) === campaignId
+        ? campaignReview.campaign.completion
+        : null;
 
     return (
         <ol className="flex items-center gap-2">
-            {WIZARD_STEPS.map((step, i) => {
+            {WIZARD_STEPS.map((step) => {
                 const stepPath = `/organisation/campaign/new${step.path}`;
-                const href = `${stepPath}`;
+                const href = campaignId
+                    ? `${stepPath}?campaignId=${encodeURIComponent(campaignId)}`
+                    : stepPath;
                 const isActive = pathname === stepPath;
-                // const isComplete = draft.completedSteps.includes(step.id);
-                // Only completed steps or the immediate next step are reachable —
-                // this keeps the "jump ahead without filling anything in" case from
-                // silently skipping required data, while still allowing free
-                // backward/forward navigation across anything already touched.
-                // const isReachable = isComplete || step.id <= Math.max(...draft.completedSteps, 0) + 1;
+                const isReachable = isWizardStepReachable(step.id, completion);
 
                 return (
                     <li key={step.key} className="flex items-center gap-2 flex-1">
-                        <Link
+                        {isReachable ? <Link
                             href={href}
-                            className={`flex items-center gap-2 text-foreground/80 text-sm sm:text-md font-normal font-semibold w-full py-2 border-b-2 ${isActive
-                                && "border-primary"
-
-                                }`}
+                            aria-current={isActive ? "step" : undefined}
+                            className={`flex items-center gap-2 text-foreground/80 text-sm sm:text-md font-normal font-semibold w-full py-2 border-b-2 ${isActive ? "border-primary" : "border-ink-100"}`}
                         >
                             <span
                                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${isActive
@@ -38,14 +39,13 @@ export function WizardStepper() {
                             >
                             </span>
                             {step.label}
-                        </Link>
-
-                        {/* <span className="flex items-center gap-2 text-sm w-full py-2 border-b-2 border-ink-100 text-ink-300 cursor-not-allowed">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs">
-                                    {i + 1}
-                                </span>
-                                {step.label}
-                            </span> */}
+                        </Link> : <span
+                            aria-disabled="true"
+                            className="flex w-full cursor-not-allowed items-center gap-2 border-b-2 border-ink-100 py-2 text-sm font-semibold text-ink-300"
+                        >
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs" />
+                            {step.label}
+                        </span>}
 
                     </li>
                 );

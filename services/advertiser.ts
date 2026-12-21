@@ -21,3 +21,14 @@ export const getAdvertiser = async () => {
         throw error;
     }
 };
+
+
+export const getAdvertiserDashboardMetrics = async () => {
+    try {
+        const response = await axiosInstance.get(`/advertisers/dashboard-metrics`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching advertiser dashboard metrics:", error);
+        throw error;
+    }
+};

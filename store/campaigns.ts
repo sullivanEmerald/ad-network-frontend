@@ -267,6 +267,7 @@ export const createCampaignSlice: StateCreator<Store, [['zustand/immer', never]]
             return campaignSummary;
         } catch (error) {
             console.error("Error fetching campaign summary:", error);
+            throw error;
         } finally {
             set((state: { campaignState: any }) => ({
                 campaignState: {

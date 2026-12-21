@@ -9,23 +9,30 @@ import { useStore } from "@/store/store";
 import SystemLayout from "@/components/campaign/layout";
 import BlockLayout from "@/components/campaign/block";
 import { StatCard } from "./components/StatCard";
-import { DashboardCharts, overviewMetrics } from "./components/DashboardCharts";
+import { DashboardCharts } from "./components/DashboardCharts";
 import { TransactionsTable } from "./components/TransactionsTable";
+import { useShallow } from "zustand/react/shallow";
 
 
 
 export default function CampaignsPage() {
-    const getCampaignDraft = useStore((state) => state.getCampaignDrafts);
-    const drafts = useStore((state) => state.drafts);
+    const { advertiser, getAdvertiser, advetiserDashboardMetrics, getDashboardMetrics } = useStore(useShallow((state) => ({
+        advertiser: state.advertiser,
+        getAdvertiser: state.getAdvertiser,
+        advetiserDashboardMetrics: state.advetiserDashboardMetrics,
+        getDashboardMetrics: state.getDashboardMetrics,
+        isLoading: state.advertiserState.isfetching,
+    })));
     const router = useRouter();
 
-    // useEffect(() => {
-    //     getCampaignDraft();
-    // }, []);
+    useEffect(() => {
+        void getDashboardMetrics();
+    }, []);
 
 
     return (
         <div className="">
+
             <div className="flex items-center justify-between mb-4">
                 <CampaignHeader title="Overview" description="Overview of your advertising activity." />
                 <Button
@@ -36,27 +43,27 @@ export default function CampaignsPage() {
                 </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <StatCard title="Total Campaigns" value={overviewMetrics.totalCampaigns} card="totalCampaigns" />
-                <StatCard title="Active Campaigns" value={overviewMetrics.activeCampaigns} card="activeCampaigns" />
+                <StatCard title="Total Campaigns" value={advetiserDashboardMetrics?.totalCampaigns} card="totalCampaigns" />
+                <StatCard title="Active Campaigns" value={advetiserDashboardMetrics?.totalActiveCampaigns} card="activeCampaigns" />
                 <StatCard
-                    title="total number of impressions"
-                    value={overviewMetrics.impressions.toLocaleString()}
-                    card="totalImpressions"
+                    title="Total Completed Campaigns"
+                    value={advetiserDashboardMetrics?.totalCompletedCampaigns}
+                    card="totalCompletedCampaigns"
                 />
                 <StatCard
-                    title="total number of clicks"
-                    value={overviewMetrics.clicks.toLocaleString()}
-                    card="totalClicks"
+                    title="Total Running Campaigns"
+                    value={advetiserDashboardMetrics?.totalRunningCampaigns}
+                    card="totalRunningCampaigns"
                 />
                 <StatCard
-                    title="total CTR"
-                    value={`${overviewMetrics.ctr}%`}
-                    card="totalCTR"
+                    title="Total Creatives"
+                    value={advetiserDashboardMetrics?.totalCreatives}
+                    card="totalCreatives"
                 />
 
                 <StatCard
-                    title="total Spend"
-                    value={`$${overviewMetrics.spend.toLocaleString()}`}
+                    title="Total Budget"
+                    value={`$${advetiserDashboardMetrics?.totalCampaignBudget.toLocaleString()}`}
                     card="totalSpend"
                 />
             </div>

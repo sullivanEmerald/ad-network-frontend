@@ -109,13 +109,44 @@ export type CampaignDraft = Partial<FullCampaignData> & {
 
 
 export const WIZARD_STEPS = [
-    { id: 0, key: "campaign", label: "Campaign", path: "" },
-    { id: 1, key: "banner", label: "Banner", path: "/banner" },
-    { id: 2, key: "budget", label: "Budget & Schedule", path: "/budget" },
-    { id: 3, key: "review", label: "Review & Launch", path: "/review" },
+    { id: 0, key: "campaign", label: "Campaign", path: "", completionKey: "basics" },
+    { id: 1, key: "banner", label: "Banner", path: "/banner", completionKey: "creative" },
+    { id: 2, key: "budget", label: "Budget & Schedule", path: "/budget", completionKey: "budget" },
+    { id: 3, key: "review", label: "Review & Launch", path: "/review", completionKey: null },
 ] as const;
 
 export type StepKey = (typeof WIZARD_STEPS)[number]["key"];
+
+export type CampaignCompletionState = {
+    basics: boolean;
+    creative: boolean;
+    budget: boolean;
+    targeting: boolean;
+};
+
+export function isWizardStepReachable(
+    stepId: number,
+    completion: CampaignCompletionState | null | undefined,
+): boolean {
+    const stepIndex = WIZARD_STEPS.findIndex((step) => step.id === stepId);
+    if (stepIndex < 0) return false;
+    if (stepIndex === 0) return true;
+    if (!completion) return false;
+
+    return WIZARD_STEPS.slice(0, stepIndex).every((previousStep) =>
+        previousStep.completionKey !== null && completion[previousStep.completionKey],
+    );
+}
+
+export function getFirstIncompleteWizardStepId(
+    completion: CampaignCompletionState | null | undefined,
+): number {
+    if (!completion) return WIZARD_STEPS[0].id;
+
+    return WIZARD_STEPS.find(
+        (step) => step.completionKey !== null && !completion[step.completionKey],
+    )?.id ?? WIZARD_STEPS[WIZARD_STEPS.length - 1].id;
+}
 
 /** Cross-field rules that can't be checked until later steps exist. Run at Review. */
 export interface CrossFieldRule {

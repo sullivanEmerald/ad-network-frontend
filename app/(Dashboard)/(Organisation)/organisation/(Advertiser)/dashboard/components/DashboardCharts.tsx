@@ -1,23 +1,22 @@
 import { Activity, BarChart3, Megaphone, Wallet } from "lucide-react";
-
-export const overviewMetrics = {
-    totalCampaigns: 10,
-    activeCampaigns: 5,
-    impressions: 0,
-    clicks: 0,
-    ctr: 0,
-    spend: 0,
-};
-
-const deliveryMetrics = [
-    { label: "Impressions", value: overviewMetrics.impressions, display: overviewMetrics.impressions.toLocaleString(), color: "bg-violet-500" },
-    { label: "Clicks", value: overviewMetrics.clicks, display: overviewMetrics.clicks.toLocaleString(), color: "bg-primary" },
-];
+import { useStore } from "@/store/store";
+import { useShallow } from "zustand/react/shallow";
 
 export function DashboardCharts() {
-    const otherCampaigns = Math.max(overviewMetrics.totalCampaigns - overviewMetrics.activeCampaigns, 0);
-    const activeRatio = overviewMetrics.totalCampaigns > 0
-        ? Math.min(overviewMetrics.activeCampaigns / overviewMetrics.totalCampaigns, 1)
+    const { advetiserDashboardMetrics } = useStore(useShallow((state) => ({
+        advetiserDashboardMetrics: state.advetiserDashboardMetrics,
+    })));
+    const totalCampaigns = advetiserDashboardMetrics?.totalCampaigns ?? 0;
+    const activeCampaigns = advetiserDashboardMetrics?.totalActiveCampaigns ?? 0;
+    const totalClicks = advetiserDashboardMetrics?.totalClicks ?? 0;
+    const ctr = advetiserDashboardMetrics?.ctr ?? 0;
+    const totalCampaignBudget = advetiserDashboardMetrics?.totalCampaignBudget ?? 0;
+    const deliveryMetrics = [
+        { label: "Clicks", value: totalClicks, display: totalClicks.toLocaleString(), color: "bg-primary" },
+    ];
+    const otherCampaigns = Math.max(totalCampaigns - activeCampaigns, 0);
+    const activeRatio = totalCampaigns > 0
+        ? Math.min(activeCampaigns / totalCampaigns, 1)
         : 0;
     const maxDeliveryValue = Math.max(...deliveryMetrics.map((metric) => metric.value), 1);
     const circumference = 2 * Math.PI * 48;
@@ -40,10 +39,10 @@ export function DashboardCharts() {
                 </div>
 
                 <div className="flex flex-col items-center gap-7 px-5 py-6 sm:flex-row sm:justify-center sm:gap-10 sm:px-6">
-                    <div className="relative size-40 shrink-0" role="img" aria-label={`${overviewMetrics.activeCampaigns} active campaigns out of ${overviewMetrics.totalCampaigns} total`}>
+                    <div className="relative size-40 shrink-0" role="img" aria-label={`${activeCampaigns} active campaigns out of ${totalCampaigns} total`}>
                         <svg viewBox="0 0 120 120" className="size-full -rotate-90">
                             <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" strokeWidth="12" className="text-slate-100" />
-                            {overviewMetrics.totalCampaigns > 0 && (
+                            {totalCampaigns > 0 && (
                                 <circle
                                     cx="60"
                                     cy="60"
@@ -58,7 +57,7 @@ export function DashboardCharts() {
                             )}
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <span className="text-3xl font-semibold tracking-tight">{overviewMetrics.totalCampaigns}</span>
+                            <span className="text-3xl font-semibold tracking-tight">{totalCampaigns}</span>
                             <span className="text-xs text-muted-foreground">total campaigns</span>
                         </div>
                     </div>
@@ -69,7 +68,7 @@ export function DashboardCharts() {
                                 <span className="size-2.5 rounded-full bg-primary" />
                                 <span className="text-sm text-muted-foreground">Active campaigns</span>
                             </div>
-                            <span className="text-sm font-semibold">{overviewMetrics.activeCampaigns}</span>
+                            <span className="text-sm font-semibold">{activeCampaigns}</span>
                         </div>
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-2.5">
@@ -101,11 +100,11 @@ export function DashboardCharts() {
                             Delivery performance
                         </div>
                         <h2 className="mt-3 text-lg font-semibold tracking-tight">Engagement at a glance</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Impressions and clicks across campaigns.</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Clicks recorded across your campaigns.</p>
                     </div>
                     <span className="flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
                         <Wallet className="size-3.5" />
-                        ${overviewMetrics.spend.toLocaleString("en-US", { minimumFractionDigits: 2 })} spend
+                        ${totalCampaignBudget.toLocaleString("en-US", { minimumFractionDigits: 2 })} budget
                     </span>
                 </div>
 
@@ -140,11 +139,11 @@ export function DashboardCharts() {
                     <div className="mt-4 grid grid-cols-2 gap-3">
                         <div className="rounded-xl border p-3.5">
                             <p className="text-xs text-muted-foreground">Click-through rate</p>
-                            <p className="mt-1 text-lg font-semibold">{overviewMetrics.ctr}%</p>
+                            <p className="mt-1 text-lg font-semibold">{ctr.toLocaleString("en-US", { maximumFractionDigits: 2 })}%</p>
                         </div>
                         <div className="rounded-xl border p-3.5">
-                            <p className="text-xs text-muted-foreground">Total spend</p>
-                            <p className="mt-1 text-lg font-semibold">${overviewMetrics.spend.toLocaleString("en-US")}</p>
+                            <p className="text-xs text-muted-foreground">Total campaign budget</p>
+                            <p className="mt-1 text-lg font-semibold">${totalCampaignBudget.toLocaleString("en-US")}</p>
                         </div>
                     </div>
                     {deliveryMetrics.every((metric) => metric.value === 0) && (

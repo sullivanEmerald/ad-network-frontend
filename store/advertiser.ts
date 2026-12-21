@@ -1,22 +1,27 @@
 import { StateCreator } from "zustand";
 import { Store } from "@/types/store";
-import { Advertiser } from "@/types/advertiser";
-import { createAdvertiser as createAdvertiserRequest, getAdvertiser as getAdvertiserRequest } from "@/services/advertiser";
+import { Advertiser, AdvertiserDashboardMetrics } from "@/types/advertiser";
+import { createAdvertiser as createAdvertiserRequest, getAdvertiserDashboardMetrics, getAdvertiser as getAdvertiserRequest } from "@/services/advertiser";
 
 export type AdvertiserSlice = {
     advertiser: Advertiser | null;
+    advetiserDashboardMetrics: AdvertiserDashboardMetrics | null;
     createAdvertiser: (data: { name: string; email: string }) => Promise<void>;
     getAdvertiser: () => Promise<void>;
+    getDashboardMetrics: () => Promise<void>;
     advertiserState: {
         isLoading: boolean;
+        isfetching: boolean;
     };
 
 };
 
 export const createAdvertiserSlice: StateCreator<Store, [["zustand/immer", never]], [], AdvertiserSlice> = (set) => ({
     advertiser: null,
+    advetiserDashboardMetrics: null,
     advertiserState: {
         isLoading: false,
+        isfetching: false,
 
     },
     createAdvertiser: async (data) => {
@@ -50,4 +55,20 @@ export const createAdvertiserSlice: StateCreator<Store, [["zustand/immer", never
         }
     },
 
+    getDashboardMetrics: async () => {
+        set((state) => {
+            state.advertiserState.isfetching = true;
+        });
+        try {
+            const response = await getAdvertiserDashboardMetrics();
+            const metrics = response?.data?.metrics ?? response?.metrics ?? response ?? null;
+            set((state) => {
+                state.advetiserDashboardMetrics = metrics;
+            });
+        } finally {
+            set((state) => {
+                state.advertiserState.isfetching = false;
+            });
+        }
+    }
 });
