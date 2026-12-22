@@ -15,6 +15,7 @@ export type CreateBannerData = {
     image: File;
     width?: string;
     height?: string;
+    type?: string;
 };
 
 export type CreateVideoBannerData = {

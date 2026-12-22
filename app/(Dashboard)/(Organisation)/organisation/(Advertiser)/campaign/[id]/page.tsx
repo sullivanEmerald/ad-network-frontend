@@ -183,6 +183,7 @@ export default function CampaignBanners() {
             ...data,
             width: mediaDimensions?.width.toString(),
             height: mediaDimensions?.height.toString(),
+            type: "image",
         }
         await createBanner(id, fullData);
         reset();

@@ -5,6 +5,7 @@ import {
     deleteBanner as deleteBannerRequest,
     getBanners as getBannersRequest,
     createVideoBanner,
+    createMoreCreativeBanner as createMoreCreativeBannerRequest,
 } from "@/services/banner";
 import type { Banner, CreateBannerData, CreateVideoBannerData } from "@/types/banner";
 import type { Store } from "@/types/store";
@@ -61,7 +62,7 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
             state.bannerState.error = null;
         });
         try {
-            const banner = await createBannerRequest(campaignId, data);
+            const banner = await createMoreCreativeBannerRequest(campaignId, data);
             if (banner) {
                 set((state) => {
                     state.banners = [banner, ...state.banners];
