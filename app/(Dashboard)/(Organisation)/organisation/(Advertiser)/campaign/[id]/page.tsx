@@ -53,7 +53,7 @@ export default function CampaignBanners() {
     const [creativeFormat, setCreativeFormat] = useState<BannerFormat>("image");
     const [mediaDimensions, setMediaDimensions] = useState<{ width: number; height: number } | null>(null);
     const [videoDuration, setVideoDuration] = useState<number | null>(null);
-    const createCampaignVideoBanner = useStore((state) => state.createVideoBanner)
+    const createCampaignVideoBanner = useStore((state) => state.createMoreVideoBanner)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const { banners, getBanners, createBanner, deleteBanner, isFetching, isCreating, isDeleting } = useStore(
         useShallow((state) => ({

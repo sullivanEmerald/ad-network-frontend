@@ -6,6 +6,7 @@ import {
     getBanners as getBannersRequest,
     createVideoBanner,
     createMoreCreativeBanner as createMoreCreativeBannerRequest,
+    createMoreVideoBanner,
 } from "@/services/banner";
 import type { Banner, CreateBannerData, CreateVideoBannerData } from "@/types/banner";
 import type { Store } from "@/types/store";
@@ -23,6 +24,7 @@ export type BannerSlice = {
     getBanners: (campaignId: string) => Promise<void>;
     createBanner: (campaignId: string, data: CreateBannerData) => Promise<Banner | null>;
     createVideoBanner: (campaignId: string, data: CreateVideoBannerData) => Promise<Banner | null>;
+    createMoreVideoBanner: (campaignId: string, data: CreateVideoBannerData) => Promise<Banner | null>;
     deleteBanner: (campaignId: string, bannerId: string) => Promise<void>;
 };
 
@@ -62,7 +64,7 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
             state.bannerState.error = null;
         });
         try {
-            const banner = await createMoreCreativeBannerRequest(campaignId, data);
+            const banner = await createBannerRequest(campaignId, data);
             if (banner) {
                 set((state) => {
                     state.banners = [banner, ...state.banners];
@@ -113,6 +115,33 @@ export const createBannerSlice: StateCreator<Store, [["zustand/immer", never]], 
         });
         try {
             const banner = await createVideoBanner(campaignId, data);
+            if (banner) {
+                set((state) => {
+                    state.banners = [banner, ...state.banners];
+                });
+            }
+            toast.success("Video banner added successfully.");
+            return banner;
+        } catch (error) {
+            console.error("Error creating video banner:", error);
+            set((state) => {
+                state.bannerState.error = "Unable to add this video banner.";
+            });
+            throw error;
+        } finally {
+            set((state) => {
+                state.bannerState.isCreating = false;
+            });
+        }
+    },
+
+    createMoreVideoBanner: async (campaignId: string, data: CreateVideoBannerData) => {
+        set((state) => {
+            state.bannerState.isCreating = true;
+            state.bannerState.error = null;
+        });
+        try {
+            const banner = await createMoreVideoBanner(campaignId, data);
             if (banner) {
                 set((state) => {
                     state.banners = [banner, ...state.banners];

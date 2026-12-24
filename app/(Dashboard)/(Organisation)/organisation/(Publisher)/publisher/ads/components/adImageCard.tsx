@@ -2,19 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { ReviveAdPayload } from '../types/ad'; // or a shared FeedAd type with type: 'image'
-
-function pingTrackingUrls(urls?: string[]) {
-    if (!urls?.length || typeof window === 'undefined') return;
-    for (const url of urls) {
-        try {
-            const img = new Image();
-            img.src = url;
-        } catch {
-            /* ignore */
-        }
-    }
-}
+import { fireTrackingUrls } from '@/lib/ads/track';
 
 type ImageAd = {
     type: 'image' | "video";
@@ -25,7 +13,7 @@ type ImageAd = {
     width?: number;
     height?: number;
     tracking: {
-        impression: string[];
+        impression?: string[];
         click?: string[];
     };
 };
@@ -35,20 +23,29 @@ interface AdImageCardProps {
     isActive?: boolean;
 }
 
-export default function AdImageCard({ ad, isActive = true }: AdImageCardProps) {
+export default function AdImageCard({ ad }: AdImageCardProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
     const impressed = useRef(false);
 
-    // Impression when ~50% visible (or when active in the feed)
+    // Reset before observing so a changed ad can register a fresh impression.
+    useEffect(() => {
+        impressed.current = false;
+    }, [ad.id, ad.imageUrl]);
+
+    // Count an impression only after at least half of the ad is visible.
     useEffect(() => {
         const el = rootRef.current;
-        if (!el || impressed.current) return;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
 
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-                    pingTrackingUrls(ad.tracking.impression);
+                if (
+                    entry.isIntersecting &&
+                    entry.intersectionRatio >= 0.5 &&
+                    !impressed.current
+                ) {
                     impressed.current = true;
+                    fireTrackingUrls(ad.tracking?.impression);
                     observer.disconnect();
                 }
             },
@@ -57,15 +54,10 @@ export default function AdImageCard({ ad, isActive = true }: AdImageCardProps) {
 
         observer.observe(el);
         return () => observer.disconnect();
-    }, [ad.id, ad.tracking?.impression]);
-
-    // Reset if ad identity changes
-    useEffect(() => {
-        impressed.current = false;
-    }, [ad.id, ad.imageUrl]);
+    }, [ad.id, ad.imageUrl, ad.tracking?.impression]);
 
     const handleClick = () => {
-        pingTrackingUrls(ad.tracking.click);
+        fireTrackingUrls(ad.tracking?.click);
         if (ad.destinationUrl) {
             window.open(ad.destinationUrl, '_blank', 'noopener,noreferrer');
         }

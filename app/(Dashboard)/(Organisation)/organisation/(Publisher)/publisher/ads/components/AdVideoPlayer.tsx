@@ -4,27 +4,13 @@
 import { useRef, useState, useEffect } from 'react';
 import { ArrowUpRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { ReviveAdPayload } from '../types/ad';
-
+import { fireTrackingUrls } from '@/lib/ads/track';
 
 interface AdVideoPlayerProps {
     ad: ReviveAdPayload;
     onAdEnded?: () => void;
     autoPlay?: boolean;
     isActive: boolean;
-}
-
-function pingTrackingUrls(urls?: string[]) {
-    if (!urls?.length || typeof window === 'undefined') return;
-
-    for (const url of urls) {
-        try {
-            // Revive tracking is GET-based; Image beacon is the reliable approach
-            const img = new Image();
-            img.src = url;
-        } catch {
-            // never break playback for analytics
-        }
-    }
 }
 
 export default function AdVideoPlayer({
@@ -34,6 +20,7 @@ export default function AdVideoPlayer({
     isActive,
 }: AdVideoPlayerProps) {
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    const rootRef = useRef<HTMLDivElement | null>(null);
     const [paused, setPaused] = useState(false);
     const [muted, setMuted] = useState(true);
     const [showCenterIcon, setShowCenterIcon] = useState(false);
@@ -48,7 +35,7 @@ export default function AdVideoPlayer({
     });
     const isPausedOverlay = paused;
 
-    // Reset when a new ad is shown
+    // Reset all one-shot events when a new ad is shown.
     useEffect(() => {
         fired.current = {
             impression: false,
@@ -58,13 +45,30 @@ export default function AdVideoPlayer({
             thirdQuartile: false,
             complete: false,
         };
+    }, [ad.id, ad.videoUrl]);
 
-        // Test harness: impression when this ad mounts.
-        // Later (in-feed): move this behind IntersectionObserver (~50% visible).
-        if (ad.tracking.impression?.length) {
-            pingTrackingUrls(ad.tracking.impression);
-            fired.current.impression = true;
-        }
+    // Count an impression only after at least half of the ad is visible.
+    useEffect(() => {
+        const element = rootRef.current;
+        if (!element || typeof IntersectionObserver === 'undefined') return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (
+                    entry.isIntersecting &&
+                    entry.intersectionRatio >= 0.5 &&
+                    !fired.current.impression
+                ) {
+                    fired.current.impression = true;
+                    fireTrackingUrls(ad.tracking.impression);
+                    observer.disconnect();
+                }
+            },
+            { threshold: [0.5] },
+        );
+
+        observer.observe(element);
+        return () => observer.disconnect();
     }, [ad.id, ad.videoUrl, ad.tracking.impression]);
 
     const flashCenterIcon = () => {
@@ -122,27 +126,32 @@ export default function AdVideoPlayer({
 
         if (video.currentTime > 0 && !fired.current.start) {
             fired.current.start = true;
-            pingTrackingUrls(ad.tracking.start);
+            fireTrackingUrls(ad.tracking.start);
         }
         if (progressPercent >= 25 && !fired.current.firstQuartile) {
             fired.current.firstQuartile = true;
-            pingTrackingUrls(ad.tracking.firstQuartile);
+            fireTrackingUrls(ad.tracking.firstQuartile);
         }
         if (progressPercent >= 50 && !fired.current.midpoint) {
             fired.current.midpoint = true;
-            pingTrackingUrls(ad.tracking.midpoint);
+            fireTrackingUrls(ad.tracking.midpoint);
         }
         if (progressPercent >= 75 && !fired.current.thirdQuartile) {
             fired.current.thirdQuartile = true;
-            pingTrackingUrls(ad.tracking.thirdQuartile);
+            fireTrackingUrls(ad.tracking.thirdQuartile);
         }
 
         if (progressPercent >= 99 && !fired.current.complete) {
-            fired.current.complete = true;
-            pingTrackingUrls(ad.tracking.complete);
+            completeAd();
             freezeEndFrame();
-            onAdEnded?.();
         }
+    };
+
+    const completeAd = () => {
+        if (fired.current.complete) return;
+        fired.current.complete = true;
+        fireTrackingUrls(ad.tracking.complete);
+        onAdEnded?.();
     };
 
     const freezeEndFrame = () => {
@@ -162,10 +171,7 @@ export default function AdVideoPlayer({
 
 
     const handleEnded = () => {
-        if (!fired.current.complete) {
-            fired.current.complete = true;
-            pingTrackingUrls(ad.tracking.complete);
-        }
+        completeAd();
 
         const video = videoRef.current;
         if (video && Number.isFinite(video.duration) && video.duration > 0) {
@@ -175,13 +181,11 @@ export default function AdVideoPlayer({
         }
         setPaused(true);
 
-        onAdEnded?.();
-
         freezeEndFrame();
     };
 
     const handleAdClick = () => {
-        pingTrackingUrls(ad.tracking.click);
+        fireTrackingUrls(ad.tracking.click);
         if (ad.destinationUrl) {
             window.open(ad.destinationUrl, '_blank', 'noopener,noreferrer');
         }
@@ -208,7 +212,7 @@ export default function AdVideoPlayer({
 
 
     return (
-        <div className="relative mx-auto max-w-md overflow-hidden rounded-lg shadow-lg">
+        <div ref={rootRef} className="relative mx-auto max-w-md overflow-hidden rounded-lg shadow-lg">
             <video
                 key={ad.videoUrl}
                 ref={videoRef}
